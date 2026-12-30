@@ -1,7 +1,7 @@
 {
   "catalogue_version": "1MA1-I2-1.0.0",
   "tier": "Foundation",
-  "rule": "topic-score-v1",
+  "rule": "topic-score-v2",
   "multipliers": {"Easy": "1", "Medium": "5/4", "Hard": "3/2"},
   "papers": {
     "single": {
@@ -14,6 +14,10 @@
     "seven_marks": {
       "Q1": {"max": 4, "difficulty": "Easy", "skills": ["ALG-002"]},
       "Q2": {"max": 3, "difficulty": "Hard", "skills": ["ALG-011", "NUM-013"]}
+    },
+    "three_skills": {
+      "Q1": {"max": 4, "difficulty": "Easy", "skills": ["ALG-002"]},
+      "Q2": {"max": 4, "difficulty": "Hard", "skills": ["ALG-001", "ALG-015", "NUM-013"]}
     },
     "medium": {
       "Q1": {"max": 4, "difficulty": "Easy", "skills": ["ALG-002"]},
@@ -48,6 +52,18 @@
           "ALG-T02": {"weighted": "1", "marks_only": "1"},
           "NUM-T04": {"weighted": "1", "marks_only": "1"}
         }
+      }
+    },
+    {
+      "id": "two_skills_in_expressions",
+      "paper": "three_skills",
+      "marks": {"Q1": 3, "Q2": 2},
+      "expected": {
+        "ALG": {"weighted": "9/14", "marks_only": "2/3"},
+        "ALG-T03": {"weighted": "9/14", "marks_only": "2/3"},
+        "ALG-001": {"weighted": "1/2", "marks_only": "1/2"},
+        "ALG-015": {"weighted": "1/2", "marks_only": "1/2"},
+        "NUM-T04": {"weighted": "1/2", "marks_only": "1/2"}
       }
     },
     {

@@ -1,4 +1,4 @@
-"""Check the worked answers against the catalogue before building the Stage 15 scorer."""
+"""Compare the example answers to the scorer without deriving them from its code."""
 
 import json
 from fractions import Fraction
@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from app.curriculum.catalogue import Tier, load_catalogue
+from app.topic_scoring import CURRENT_RULE, MULTIPLIERS, Paper, Question, calculate
 
 EXAMPLES = json.loads(
     (Path(__file__).parent / "fixtures" / "topic_scoring.json").read_text(encoding="utf-8")
@@ -17,39 +18,34 @@ EXAMPLES = json.loads(
 def catalogue():
     release = load_catalogue()
     assert release.version == EXAMPLES["catalogue_version"]
+    assert EXAMPLES["rule"] == CURRENT_RULE
+    assert {k: Fraction(v) for k, v in EXAMPLES["multipliers"].items()} == MULTIPLIERS
     return release
 
 
-def check_answers(catalogue, paper, marks, expected):
-    # Cross-check the hand calculations by allocating earned and available
-    # marks directly. This avoids rounding each question to a percentage.
-    assert marks.keys() == paper.keys()
-    for method in ("weighted", "marks_only"):
-        earned = {key: Fraction(0) for key in expected}
-        available = earned.copy()
-        for number, question in paper.items():
-            assert 0 <= marks[number] <= question["max"]
-            skills = catalogue.validate_tags(Tier(EXAMPLES["tier"]), question["skills"])
-            multiplier = Fraction(EXAMPLES["multipliers"][question["difficulty"]])
-            share = (multiplier if method == "weighted" else Fraction(1)) / len(skills)
-            for skill in skills:
-                for key in (skill.subtopic_id, skill.area_id):
-                    if key in expected:
-                        earned[key] += marks[number] * share
-                        available[key] += question["max"] * share
+def example_paper(catalogue, case):
+    items = EXAMPLES["papers"][case["paper"]]
+    questions = tuple(
+        Question(number, q["max"], q["difficulty"], tuple(q["skills"]))
+        for number, q in items.items()
+    )
+    return Paper(case["paper"], catalogue, Tier(EXAMPLES["tier"]), questions)
 
+
+def check_answers(paper, marks, expected):
+    for method in ("weighted", "marks_only"):
+        result = calculate(paper, marks, marks_only=method == "marks_only")
+        assert result.total == sum(marks.values())
+        assert result.maximum == sum(q.maximum for q in paper.questions)
         for key, answer in expected.items():
-            if answer is None:
-                assert available[key] == 0, (method, key)
-            else:
-                assert available[key] > 0, (method, key)
-                assert earned[key] / available[key] == Fraction(answer[method]), (method, key)
+            ratio = None if answer is None else Fraction(answer[method])
+            assert result.topic(key).ratio == ratio, (method, key)
 
 
 @pytest.mark.parametrize("case", EXAMPLES["cases"], ids=lambda case: case["id"])
 def test_worked_scores(catalogue, case):
-    paper = EXAMPLES["papers"][case["paper"]]
-    check_answers(catalogue, paper, case["marks"], case["expected"])
+    paper = example_paper(catalogue, case)
+    check_answers(paper, case["marks"], case["expected"])
 
 
 def test_corrected_mark_replaces_original_in_the_calculation(catalogue):
@@ -58,4 +54,4 @@ def test_corrected_mark_replaces_original_in_the_calculation(catalogue):
     number = change["question"]
     assert case["marks"][number] == change["old"]
     revised = {**case["marks"], number: change["new"]}
-    check_answers(catalogue, EXAMPLES["papers"][case["paper"]], revised, change["expected"])
+    check_answers(example_paper(catalogue, case), revised, change["expected"])
