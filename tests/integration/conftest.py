@@ -7,9 +7,6 @@ from sqlalchemy import URL, create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.main import app
-
 
 class IntegrationTestSettings(BaseSettings):
     """Configuration for the separate PostgreSQL integration-test database."""
@@ -118,6 +115,10 @@ def api_client(
     db_session: Session,
 ) -> Generator[TestClient, None, None]:
     """Run FastAPI using the real integration-test database session."""
+
+    # Database-only tests don't need the prototype's prediction service.
+    from app.database import get_db
+    from app.main import app
 
     def override_get_db() -> Generator[Session, None, None]:
         yield db_session
