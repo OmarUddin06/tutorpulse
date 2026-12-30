@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from app.curriculum.catalogue import Tier, load_catalogue
+from app.marking import Attempt
 from app.topic_scoring import CURRENT_RULE, MULTIPLIERS, Paper, Question, calculate
 
 EXAMPLES = json.loads(
@@ -50,8 +51,20 @@ def test_worked_scores(catalogue, case):
 
 def test_corrected_mark_replaces_original_in_the_calculation(catalogue):
     case = next(c for c in EXAMPLES["cases"] if c["id"] == "shared_original")
+    paper = example_paper(catalogue, case)
+    attempt = Attempt("P01", paper)
+    for number, mark in case["marks"].items():
+        attempt.enter(number, mark)
+    attempt.finalise()
+    attempt.release()
     change = case["correction"]
-    number = change["question"]
-    assert case["marks"][number] == change["old"]
-    revised = {**case["marks"], number: change["new"]}
-    check_answers(example_paper(catalogue, case), revised, change["expected"])
+    preview = attempt.preview_correction(
+        change["question"], change["new"], editor="T01", reason="Two method marks missed"
+    )
+    assert attempt.pupil_result("P01").result.topic("ALG").ratio == Fraction(9, 14)
+    revised = attempt.confirm_correction(preview, re_release=True)
+    assert attempt.history[0].old == change["old"]
+    assert revised.topic("ALG").ratio == Fraction(6, 7)
+    assert revised.topic("ALG").questions == 2
+    assert revised.topic("NUM-T04").ratio == 1
+    check_answers(paper, revised.marks, change["expected"])
