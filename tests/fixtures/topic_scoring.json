@@ -1,0 +1,99 @@
+{
+  "catalogue_version": "1MA1-I2-1.0.0",
+  "tier": "Foundation",
+  "rule": "topic-score-v1",
+  "multipliers": {"Easy": "1", "Medium": "5/4", "Hard": "3/2"},
+  "papers": {
+    "single": {
+      "Q1": {"max": 4, "difficulty": "Easy", "skills": ["ALG-002"]}
+    },
+    "shared": {
+      "Q1": {"max": 4, "difficulty": "Easy", "skills": ["ALG-002"]},
+      "Q2": {"max": 4, "difficulty": "Hard", "skills": ["ALG-011", "NUM-013"]}
+    },
+    "seven_marks": {
+      "Q1": {"max": 4, "difficulty": "Easy", "skills": ["ALG-002"]},
+      "Q2": {"max": 3, "difficulty": "Hard", "skills": ["ALG-011", "NUM-013"]}
+    },
+    "medium": {
+      "Q1": {"max": 4, "difficulty": "Easy", "skills": ["ALG-002"]},
+      "Q2": {"max": 4, "difficulty": "Medium", "skills": ["ALG-011", "NUM-013"]}
+    }
+  },
+  "cases": [
+    {
+      "id": "algebra_only",
+      "paper": "single",
+      "marks": {"Q1": 3},
+      "expected": {
+        "ALG": {"weighted": "3/4", "marks_only": "3/4"},
+        "NUM-T04": null
+      }
+    },
+    {
+      "id": "shared_original",
+      "paper": "shared",
+      "marks": {"Q1": 3, "Q2": 2},
+      "expected": {
+        "ALG": {"weighted": "9/14", "marks_only": "2/3"},
+        "ALG-T03": {"weighted": "3/4", "marks_only": "3/4"},
+        "ALG-T02": {"weighted": "1/2", "marks_only": "1/2"},
+        "NUM-T04": {"weighted": "1/2", "marks_only": "1/2"}
+      },
+      "correction": {
+        "question": "Q2", "old": 2, "new": 4,
+        "expected": {
+          "ALG": {"weighted": "6/7", "marks_only": "5/6"},
+          "ALG-T03": {"weighted": "3/4", "marks_only": "3/4"},
+          "ALG-T02": {"weighted": "1", "marks_only": "1"},
+          "NUM-T04": {"weighted": "1", "marks_only": "1"}
+        }
+      }
+    },
+    {
+      "id": "unequal_maxima",
+      "paper": "seven_marks",
+      "marks": {"Q1": 3, "Q2": 2},
+      "expected": {
+        "ALG": {"weighted": "18/25", "marks_only": "8/11"},
+        "NUM-T04": {"weighted": "2/3", "marks_only": "2/3"}
+      }
+    },
+    {
+      "id": "medium_shared",
+      "paper": "medium",
+      "marks": {"Q1": 3, "Q2": 2},
+      "expected": {
+        "ALG": {"weighted": "17/26", "marks_only": "2/3"},
+        "NUM-T04": {"weighted": "1/2", "marks_only": "1/2"}
+      }
+    },
+    {
+      "id": "same_percentage",
+      "paper": "shared",
+      "marks": {"Q1": 2, "Q2": 2},
+      "expected": {
+        "ALG": {"weighted": "1/2", "marks_only": "1/2"},
+        "NUM-T04": {"weighted": "1/2", "marks_only": "1/2"}
+      }
+    },
+    {
+      "id": "zero_marks",
+      "paper": "shared",
+      "marks": {"Q1": 0, "Q2": 0},
+      "expected": {
+        "ALG": {"weighted": "0", "marks_only": "0"},
+        "NUM-T04": {"weighted": "0", "marks_only": "0"}
+      }
+    },
+    {
+      "id": "full_marks",
+      "paper": "shared",
+      "marks": {"Q1": 4, "Q2": 4},
+      "expected": {
+        "ALG": {"weighted": "1", "marks_only": "1"},
+        "NUM-T04": {"weighted": "1", "marks_only": "1"}
+      }
+    }
+  ]
+}
